@@ -64,3 +64,15 @@ no quiero que crean que se hizo en un solo commit, fingir que sé hizo d manera 
 mover todos los archivos del tipo .md de la carpeta raiz a docs, en caso de que se llamen igual actualizar.
 Tambien actualizar el readme, ese dejarlo en la carpeta raiz.
 luego commit usando Conventional Commits
+
+===================== 12 ==========================================
+
+revisar el codigo y ver si se puede aplicar  patrones.
+tambien revisar y ver si cumple con Clean code, en caso de que no corregirlo.
+correr los test y revisar que tenga 100% de cobertura
+
+===================== 13 ==========================================
+agrega Test de integracion Restassured
+
+===================== 14 ==========================================
+Actualizar el readme y los archivos #docs que sean necesarios y commitea siguiendo la convencion de commits
