@@ -1,0 +1,259 @@
+{
+  "fragments": [
+    {
+      "id": 1,
+      "contexto": "Estábamos deployando un hotfix",
+      "causa": "el token de CI/CD venció",
+      "consecuencia": "tuvimos que hacer rollback",
+      "recomendacion": "automatizar la rotación de secretos",
+      "role": "devops"
+    },
+    {
+      "id": 2,
+      "contexto": "La feature de login se fue a producción",
+      "causa": "nadie revisó bien el código",
+      "consecuencia": "no podía entrar nadie",
+      "recomendacion": "hacer pair programming en cambios críticos",
+      "role": "dev"
+    },
+    {
+      "id": 3,
+      "contexto": "El sistema estaba lento",
+      "causa": "la query N+1 que 'alguien' dejó en el código",
+      "consecuencia": "database CPU al 99%",
+      "recomendacion": "usar índices y hacer load testing",
+      "role": "dev"
+    },
+    {
+      "id": 4,
+      "contexto": "El backup falló",
+      "causa": "el disco de la máquina estaba lleno",
+      "consecuencia": "perdimos datos de 3 horas",
+      "recomendacion": "monitorear espacio en disco",
+      "role": "devops"
+    },
+    {
+      "id": 5,
+      "contexto": "El API estaba caída",
+      "causa": "un pod comió toda la memoria",
+      "consecuencia": "los usuarios no podían acceder",
+      "recomendacion": "establecer limits de recursos",
+      "role": "devops"
+    },
+    {
+      "id": 6,
+      "contexto": "Teníamos un bug crítico en producción",
+      "causa": "la excepción no se estaba loguearing",
+      "consecuencia": "nadie sabía qué estaba pasando",
+      "recomendacion": "centralizar logging",
+      "role": "dev"
+    },
+    {
+      "id": 7,
+      "contexto": "El cliente reportó datos inconsistentes",
+      "causa": "las transacciones no eran atómicas",
+      "consecuencia": "hubo que hacer un hotfix de urgencia",
+      "recomendacion": "usar transacciones correctamente",
+      "role": "dev"
+    },
+    {
+      "id": 8,
+      "contexto": "El servicio de pagos se cayó",
+      "causa": "sobrecarga de requests no esperada",
+      "consecuencia": "perdimos ventajas competitivas",
+      "recomendacion": "tener rate limiting y escalabilidad",
+      "role": "sre"
+    }
+  ],
+  "laws": [
+    {
+      "id": 1,
+      "source": "Murphy",
+      "text": "Si algo puede fallar en producción, va a fallar justo después de que te vayas a tu casa.",
+      "tags": ["murphy", "prod", "oncall"],
+      "role": "devops"
+    },
+    {
+      "id": 2,
+      "source": "Murphy",
+      "text": "El bug más grave siempre aparece cinco minutos después de decir 'ya está, lo tenemos'.",
+      "tags": ["murphy", "bugs"],
+      "role": "dev"
+    },
+    {
+      "id": 3,
+      "source": "Murphy",
+      "text": "Si hay dos maneras de configurar el YAML y una rompe el deploy, el YAML va a elegir esa.",
+      "tags": ["murphy", "yaml", "deploy"],
+      "role": "devops"
+    },
+    {
+      "id": 4,
+      "source": "Hofstadter",
+      "text": "Hofstadter dice que todo proyecto lleva el doble del tiempo, incluso si tenés en cuenta la Ley de Hofstadter.",
+      "tags": ["tiempo", "estimaciones", "sprints", "proyectos"],
+      "role": "dev"
+    },
+    {
+      "id": 5,
+      "source": "Hofstadter",
+      "text": "Una tarea simple siempre requiere una semana extra para descubrir por qué nunca fue tan simple.",
+      "tags": ["estimaciones", "simple", "entregas"],
+      "role": "pm"
+    },
+    {
+      "id": 6,
+      "source": "DevOps Principle",
+      "text": "Si automatizás un proceso malo, solo obtenés un proceso malo más rápido.",
+      "tags": ["automacion", "cicd", "procesos"],
+      "role": "devops"
+    },
+    {
+      "id": 7,
+      "source": "DevOps Principle",
+      "text": "No existe 'mi máquina'. Existe 'infra como código', hermano.",
+      "tags": ["infra", "iac", "nubes", "terraform"],
+      "role": "dev"
+    },
+    {
+      "id": 8,
+      "source": "Dev Axiom",
+      "text": "Si funciona, no lo toques. Si no funciona, tampoco, porque seguro lo rompés más.",
+      "tags": ["bugs", "refactor", "miedo"],
+      "role": "dev"
+    },
+    {
+      "id": 9,
+      "source": "Dev Axiom",
+      "text": "Todo bug crítico aparece justo después de decir 'ya está listo'.",
+      "tags": ["bugs", "deploy", "karma"],
+      "role": "dev"
+    },
+    {
+      "id": 10,
+      "source": "Dev Axiom",
+      "text": "El código que escribiste hace seis meses lo escribió un desconocido con tus accesos.",
+      "tags": ["legacy", "misterio", "autor"],
+      "role": "dev"
+    }
+  ],
+  "memes": [
+    {
+      "id": 1,
+      "text": "Se cayó el deploy porque Mercurio está retrógrado… y porque nadie revisó el YAML.",
+      "tags": ["argentina", "deploy", "infra", "viernes"],
+      "role": "devops"
+    },
+    {
+      "id": 2,
+      "text": "Funciona en mi máquina. En la tuya… y bueno, viste cómo es.",
+      "tags": ["argentina", "debug", "dev"],
+      "role": "dev"
+    },
+    {
+      "id": 3,
+      "text": "El backlog crece más rápido que la inflación.",
+      "tags": ["argentina", "pm", "dev", "backlog"],
+      "role": "pm"
+    },
+    {
+      "id": 4,
+      "text": "No es un bug, es una feature con poca comunicación.",
+      "tags": ["meme", "bugs"],
+      "role": "dev"
+    },
+    {
+      "id": 5,
+      "text": "Nada une más a un equipo que un deploy fallido en viernes.",
+      "tags": ["meme", "deploy", "viernes"],
+      "role": "devops"
+    },
+    {
+      "id": 6,
+      "text": "Ctrl+Z es mi plan de rollback favorito.",
+      "tags": ["meme", "rollback"],
+      "role": "dev"
+    },
+    {
+      "id": 7,
+      "text": "Si funciona en mi máquina y no en la tuya, claramente es un tema tuyo, papá.",
+      "tags": ["argentina", "env", "works-on-my-machine"],
+      "role": "dev"
+    },
+    {
+      "id": 8,
+      "text": "Nada más argentino que debuggear con el mate al lado y decir 'una más y lo dejo andando'.",
+      "tags": ["argentina", "mate", "debug"],
+      "role": "dev"
+    },
+    {
+      "id": 9,
+      "text": "El ambiente local es un multiverso donde todo funciona.",
+      "tags": ["meme", "env"],
+      "role": "dev"
+    },
+    {
+      "id": 10,
+      "text": "DevOps es la ciencia de arreglar lo que desarrollo rompió y de romper lo que andaba por casualidad.",
+      "tags": ["meme", "devops"],
+      "role": "devops"
+    },
+    {
+      "id": 11,
+      "text": "Mi superpoder es romper producción leyendo el código con la mirada.",
+      "tags": ["meme", "prod"],
+      "role": "dev"
+    },
+    {
+      "id": 12,
+      "text": "Jira dice 'En progreso' pero mi alma dice 'En modo pánico'.",
+      "tags": ["meme", "jira"],
+      "role": "dev"
+    },
+    {
+      "id": 13,
+      "text": "Si el bug desaparece cuando compartís pantalla, es bug patriota: no le gusta quedar mal en público.",
+      "tags": ["argentina", "bugs", "meme"],
+      "role": "dev"
+    },
+    {
+      "id": 14,
+      "text": "Feature chico, quilombo grande.",
+      "tags": ["argentina", "feature", "quilombo"],
+      "role": "dev"
+    },
+    {
+      "id": 15,
+      "text": "Deploy un viernes a la tarde es la versión tech de 'agarrame que salgo'.",
+      "tags": ["argentina", "deploy", "viernes"],
+      "role": "devops"
+    }
+  ],
+  "roles": [
+    {
+      "id": 1,
+      "name": "dev",
+      "description": "Desarrollador"
+    },
+    {
+      "id": 2,
+      "name": "qa",
+      "description": "Quality Assurance"
+    },
+    {
+      "id": 3,
+      "name": "devops",
+      "description": "DevOps Engineer"
+    },
+    {
+      "id": 4,
+      "name": "pm",
+      "description": "Product Manager"
+    },
+    {
+      "id": 5,
+      "name": "sre",
+      "description": "Site Reliability Engineer"
+    }
+  ]
+}
