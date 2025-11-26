@@ -1,6 +1,6 @@
-============= HISTORIAL ================
+======================================== HISTORIAL ========================================
 
-============= 1 =========================
+======================================== 1 ========================================
 
 preparame todo el proyecto para para implementar una arquitectura hexagonal
 
@@ -9,7 +9,7 @@ va a tener una api rest
 además una base h2 en memoria y quiero que la conexion use jpa
 
 
-============== 2 ===========================
+======================================== 2 ========================================
 
 #file:README_Excusas_Sharks.md analiza el enunciado e implementa lo pedido
 #file:json analiza los datos de ejemplo con los que la base tiene que cargar sus datos y crea un archivo unico para poder cargarlos a la hora de levantar la aplicacion.
@@ -17,13 +17,13 @@ además una base h2 en memoria y quiero que la conexion use jpa
 Crea y actualiza todo para cumplir con el enunciado.
 Cada vez que se levante la aplicacion por h2 se tiene que insertar los datos de prueba
 
-===================== 3 ======================
+======================================== 3 ========================================
 
 GET /health
 
 no se tiene que lograr a traves del actuactor, actualiza el pom si es necesario y hace que el health se mire desde ahi y borralo del controller
 
-===================== 4 ======================
+======================================== 4 ========================================
 #file:persistence hay una carpeta donde estan mezclados
 
 entity
@@ -31,48 +31,48 @@ repository
 adapter
 entre otros, lo cual no cumple exactamente la arquitectura hexagonal, hacer para que todo esta perfectamente agrupado y además probar de nuevo para que nada falle
 
-===================== 5 ======================
+======================================== 5 ========================================
 #sonarqube_analyzeFile analizar y checkear que tenga 100% de cobertura.
-===================== 6 ======================
+======================================== 6 ========================================
 
 agregar el plugins y swagger y agrega jacoco y fijate que funcione todo.
 
-================== 7 =========================
+======================================== 7 ========================================
 
 todo lo que sea modelo, entity y dto configura para que jacoco no tenga en cuenta esa cobertura.
 Una vez configurado volve a correr el reporte
 
-================== 8 ==================
+======================================== 8 ========================================
 
 agregame dockerfile para poder dockerizar la app 
 actualizame PlantUML Clases, deploy, componentes, sequencia en #file:uml 
 
-========================= 9 ================================
+======================================== 9 ========================================
 
 analiza el plugin de sonarque y resolveme todos los issues y volveme a mostrar la cobertura
 Actualizame el readme para que quede actualizado.
 
-===================== 10 ==========================================
+======================================== 10 ========================================
 
 hacer varios commits necesario para fingir que lo hice de manera secuencial.
 Commits usando Conventional Commits
 agregar comentarios en ingles.
 no quiero que crean que se hizo en un solo commit, fingir que sé hizo d manera natural
 
-===================== 11 ==========================================
+======================================== 11 ========================================
 
 mover todos los archivos del tipo .md de la carpeta raiz a docs, en caso de que se llamen igual actualizar.
 Tambien actualizar el readme, ese dejarlo en la carpeta raiz.
 luego commit usando Conventional Commits
 
-===================== 12 ==========================================
+======================================== 12 ========================================
 
 revisar el codigo y ver si se puede aplicar  patrones.
 tambien revisar y ver si cumple con Clean code, en caso de que no corregirlo.
 correr los test y revisar que tenga 100% de cobertura
 
-===================== 13 ==========================================
+======================================== 13 ========================================
 agrega Test de integracion Restassured
 
-===================== 14 ==========================================
+======================================== 14 ========================================
 Actualizar el readme y los archivos #docs que sean necesarios y commitea siguiendo la convencion de commits
