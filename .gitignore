@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Logs and Build Artifacts ###
+*.log
+dependency-reduced-pom.xml
+sonar.log
+sonar_analysis.log
+build.log
+build_coverage.log
