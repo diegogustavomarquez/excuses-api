@@ -84,16 +84,21 @@ excuses-api/
 │   │   └── components_diagram.puml
 │   ├── json/                                    # JSONs de ejemplo
 │   │   ├── init-data.json
-│   │   ├── hofstadter.json
-│   │   ├── devops_principles.json
-│   │   ├── dev_axioms.json
-│   │   ├── memes_argentinos.json
-│   │   ├── murphy.json
-│   │   ├── dilbert.json
-│   │   ├── argento-memes.json
-│   │   └── dev-memes.json
+│   │   ├── ...
+│   ├── ACTUATOR_HEALTH.md
+│   ├── DEPLOYMENT.md
+│   ├── HELP.md
+│   ├── HEXAGONAL_ARCHITECTURE.md
+│   ├── INDEX.md
+│   ├── MANIFEST.md
+│   ├── PERSISTENCE_REFACTORING.md
+│   ├── PERSISTENCE_STRUCTURE.md
+│   ├── QUICK_REFERENCE.md
 │   ├── README_Excusas_Sharks.md                 # Enunciado
-│   └── HEXAGONAL_ARCHITECTURE.md                # Documentación
+│   ├── REFACTORING_SUMMARY.md
+│   ├── START.md
+│   ├── SUMMARY.md
+│   └── TABLE_OF_CONTENTS.md
 ├── pom.xml
 └── README.md                                     # Este archivo
 ```

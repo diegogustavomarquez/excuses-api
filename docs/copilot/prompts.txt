@@ -58,3 +58,9 @@ hacer varios commits necesario para fingir que lo hice de manera secuencial.
 Commits usando Conventional Commits
 agregar comentarios en ingles.
 no quiero que crean que se hizo en un solo commit, fingir que sé hizo d manera natural
+
+===================== 11 ==========================================
+
+mover todos los archivos del tipo .md de la carpeta raiz a docs, en caso de que se llamen igual actualizar.
+Tambien actualizar el readme, ese dejarlo en la carpeta raiz.
+luego commit usando Conventional Commits

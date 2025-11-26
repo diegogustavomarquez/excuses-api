@@ -1,227 +1,219 @@
-# Quick Reference - Refactorización de Persistencia
+# ⚡ Quick Reference - Excuses API
 
-## 🎯 En Una Página
+## 🚀 Start App (30 segundos)
 
-### ¿Qué se hizo?
-Se reorganizó la capa de persistencia en 3 subcarpetas respetando arquitectura hexagonal:
-- `entity/` → JPA Entities (5 files)
-- `repository/` → Spring Data JPA (5 files)  
-- `adapter/` → Hexagonal Adapters (5 files)
-
-### ¿Por qué?
-Para separar responsabilidades y cumplir con hexagonal architecture correctamente.
-
-### ¿Status?
-✅ COMPLETADO - Todos los tests pasan, compilación OK, ready para producción
-
----
-
-## 📁 Nueva Estructura
-
-```
-adapter/out/persistence/
-├── entity/          → JPA mapping (ExcuseEntity, etc.)
-├── repository/      → Data access (ExcuseJpaRepository, etc.)
-├── adapter/         → Business logic (ExcusePersistenceAdapter, etc.)
-└── DataLoader.java  → Initialization
+```bash
+cd d:\microservices\saga\excuses-api
+java -jar target/excuses-api-0.0.1-SNAPSHOT.jar
 ```
 
----
-
-## 🔄 Paquetes Nuevos
-
-| Carpeta | Paquete |
-|---------|---------|
-| entity/ | `.adapter.out.persistence.entity` |
-| repository/ | `.adapter.out.persistence.repository` |
-| adapter/ | `.adapter.out.persistence.adapter` |
+Luego: `http://localhost:8080/swagger-ui.html`
 
 ---
 
-## 📊 Cambios Resumidos
+## 📡 Endpoints (Cheatsheet)
 
-| Tipo | Antes | Después | Archivos |
-|------|-------|---------|----------|
-| Entity | `persistence/` | `persistence/entity/` | 5 |
-| Repository | `persistence/` | `persistence/repository/` | 5 |
-| Adapter | `persistence/` | `persistence/adapter/` | 5 |
-| DataLoader | imports updates | | 1 |
+### Simple
+```bash
+# Random excuse
+curl http://localhost:8080/api/v1/excuses/random
 
----
-
-## 🧪 Validación
-
-✅ Compilación: BUILD SUCCESS (40 clases)  
-✅ Tests: 7/7 PASSED  
-✅ Package: JAR generado correctamente  
-
----
-
-## 💡 Beneficios Principales
-
-1. **Claridad**: Cada carpeta tiene propósito específico
-2. **Mantenibilidad**: Fácil localizar y modificar código
-3. **Escalabilidad**: Agregar nuevas entidades es automático
-4. **Arquitectura**: Implementa correctamente hexagonal pattern
-5. **Testabilidad**: Tests más fáciles de escribir
-
----
-
-## 📚 Archivos de Documentación
-
-| Documento | Propósito | Lectura |
-|-----------|----------|---------|
-| REFACTORING_SUMMARY.md | Resumen ejecutivo | 5 min |
-| PERSISTENCE_STRUCTURE.md | Detalles de estructura | 15 min |
-| PERSISTENCE_REFACTORING.md | Cambios técnicos | 20 min |
-| BEFORE_AFTER_COMPARISON.md | Visual comparativa | 15 min |
-| ARCHITECTURE_DIAGRAM.md | Arquitectura hexagonal | 25 min |
-
----
-
-## 🚀 Para Crear Nueva Entidad
-
-Pasos a seguir:
-
-1. **Crear Entity en `entity/`**
-   ```java
-   package com.accenture.concept.excuses_api.adapter.out.persistence.entity;
-   
-   @Entity
-   @Table(name = "nueva_tabla")
-   public class NuevaEntity { ... }
-   ```
-
-2. **Crear Repository en `repository/`**
-   ```java
-   package com.accenture.concept.excuses_api.adapter.out.persistence.repository;
-   
-   public interface NuevaJpaRepository 
-       extends JpaRepository<NuevaEntity, Long> { ... }
-   ```
-
-3. **Crear Adapter en `adapter/`**
-   ```java
-   package com.accenture.concept.excuses_api.adapter.out.persistence.adapter;
-   
-   @Repository
-   public class NuevaPersistenceAdapter 
-       implements NuevaRepositoryPort { ... }
-   ```
-
-4. **Crear Port en Domain**
-   ```java
-   package com.accenture.concept.excuses_api.domain.port;
-   
-   public interface NuevaRepositoryPort { ... }
-   ```
-
----
-
-## ⚠️ Cosas a Evitar
-
-❌ **NO** importar adapter en repository  
-❌ **NO** importar JPA en domain layer  
-❌ **NO** mezclar entity, repository y adapter en misma carpeta  
-❌ **NO** usar wildcard imports sin necesidad  
-
----
-
-## ✅ Cosas a Hacer
-
-✅ Usar imports explícitos por package  
-✅ Mantener estructura de 3 capas  
-✅ Documentar cambios en README.md  
-✅ Seguir patrones existentes  
-✅ Ejecutar tests después de cambios  
-
----
-
-## 🔗 Mapas de Flujo (Copiar-Pegar)
-
-### Obtener datos
-```
-Controller → Service → Port → Adapter → Repository → Entity → DB
+# For specific role
+curl "http://localhost:8080/api/v1/excuses/random?role=dev"
 ```
 
-### Guardar datos
-```
-Controller → Service → Port → Adapter → Repository → Entity → DB
+### With Enhancements
+```bash
+# + Meme
+curl http://localhost:8080/api/v1/excuses/random/with-meme
+
+# + Law
+curl http://localhost:8080/api/v1/excuses/random/with-law
+
+# + BOTH (ULTRA SHARK!)
+curl http://localhost:8080/api/v1/excuses/ultra
 ```
 
-### Actualizar datos
+### Daily (Reproducible)
+```bash
+curl http://localhost:8080/api/v1/excuses/daily
+curl http://localhost:8080/api/v1/excuses/daily/law
+curl http://localhost:8080/api/v1/excuses/daily/meme
 ```
-Controller → Service → Port → Adapter → Repository → Entity → DB
+
+### By Seed
+```bash
+# Same seed = same result
+curl "http://localhost:8080/api/v1/excuses/random/seed/12345?role=dev"
+```
+
+### By Role
+```bash
+curl "http://localhost:8080/api/v1/excuses/role/dev"
+curl "http://localhost:8080/api/v1/excuses/role/devops"
+curl "http://localhost:8080/api/v1/excuses/role/qa"
+curl "http://localhost:8080/api/v1/excuses/role/pm"
+curl "http://localhost:8080/api/v1/excuses/role/sre"
+```
+
+### Health
+```bash
+curl http://localhost:8080/api/v1/excuses/health
 ```
 
 ---
 
-## 📞 Referencias Rápidas
+## 🏗️ Build Commands
 
-### Packages en Use
+```bash
+# Compile
+mvnw.cmd clean compile
 
-```
-Entity:      com.accenture.concept.excuses_api.adapter.out.persistence.entity
-Repository:  com.accenture.concept.excuses_api.adapter.out.persistence.repository
-Adapter:     com.accenture.concept.excuses_api.adapter.out.persistence.adapter
-Domain Port: com.accenture.concept.excuses_api.domain.port
-Service:     com.accenture.concept.excuses_api.domain.service
-```
+# Test
+mvnw.cmd test
 
-### Imports a Usar
+# Package JAR
+mvnw.cmd clean package
 
-```java
-// En Repository classes
-import com.accenture.concept.excuses_api.adapter.out.persistence.entity.*;
-
-// En Adapter classes
-import com.accenture.concept.excuses_api.adapter.out.persistence.entity.*;
-import com.accenture.concept.excuses_api.adapter.out.persistence.repository.*;
-import com.accenture.concept.excuses_api.domain.port.*;
-
-// En DataLoader
-import com.accenture.concept.excuses_api.adapter.out.persistence.entity.*;
-import com.accenture.concept.excuses_api.adapter.out.persistence.repository.*;
+# Run from IDE
+mvn spring-boot:run
 ```
 
 ---
 
-## 🎓 Arquitectura Hexagonal en 30 Segundos
+## 📊 Database
+
+**H2 Console**: `http://localhost:8080/h2-console`
+
+- **URL**: `jdbc:h2:mem:excusesdb`
+- **User**: `sa`
+- **Password**: (empty)
+
+**Tables**:
+- `roles` - 5 records
+- `excuse_fragments` - 8 records
+- `laws` - 10 records
+- `memes` - 15 records
+- `excuses` - legacy table
+
+---
+
+## 📁 Key Files
+
+| File | Purpose |
+|------|---------|
+| `ExcuseController.java` | 10 REST endpoints |
+| `ExcuseGeneratorService.java` | Business logic |
+| `DataLoader.java` | Loads init-data.json |
+| `init-data.json` | 38 initial records |
+| `application.properties` | H2 config |
+
+---
+
+## 🧪 Test
+
+```bash
+# Run tests
+mvnw.cmd test
+
+# All 7 tests should PASS
+# - 6 unit tests
+# - 1 integration test
+# - DataLoader verification
+```
+
+---
+
+## 🐛 Troubleshooting
+
+| Issue | Fix |
+|-------|-----|
+| **Port 8080 in use** | Kill process or use `server.port=8081` |
+| **No data loading** | Check `src/main/resources/data/init-data.json` exists |
+| **Compilation fails** | Run `mvnw.cmd clean` first |
+| **Tests fail** | Ensure Java 21+ installed |
+
+---
+
+## 📚 Full Docs
+
+- **README.md** - Complete overview
+- **DEPLOYMENT.md** - Detailed deployment guide
+- **HEXAGONAL_ARCHITECTURE.md** - Architecture details
+- **SUMMARY.md** - Technical summary
+
+---
+
+## 🎯 Response Example (ULTRA)
+
+```json
+{
+  "contexto": "Estábamos deployando un hotfix",
+  "causa": "el token de CI/CD venció",
+  "consecuencia": "tuvimos que hacer rollback",
+  "recomendacion": "automatizar la rotación de secretos",
+  "meme": {
+    "id": 3,
+    "text": "El backlog crece más rápido que la inflación.",
+    "role": "pm"
+  },
+  "law": {
+    "id": 4,
+    "source": "Hofstadter",
+    "text": "Todo proyecto lleva el doble del tiempo..."
+  },
+  "role": "dev",
+  "seed": 1234567890
+}
+```
+
+---
+
+## ✅ Pre-launch Checklist
+
+- [ ] Java 21+ installed: `java -version`
+- [ ] In project directory: `cd excuses-api`
+- [ ] JAR exists: `target/excuses-api-0.0.1-SNAPSHOT.jar`
+- [ ] Start app: `java -jar target/...jar`
+- [ ] Access Swagger: `http://localhost:8080/swagger-ui.html`
+- [ ] Test endpoint: `/api/v1/excuses/health`
+- [ ] Check logs for "✅ Datos iniciales cargados exitosamente"
+
+---
+
+## 🔗 Useful URLs
 
 ```
-Domain (puros modelos de negocio)
-  ↕ (via Ports - interfaces)
-Adapters (implementaciones técnicas)
-  ├─ entity/    (JPA mapping)
-  ├─ repository/ (data access)
-  └─ adapter/   (hexagonal glue)
-    ↕
-Infrastructure (Database, APIs, etc.)
+Swagger UI:         http://localhost:8080/swagger-ui.html
+OpenAPI JSON:       http://localhost:8080/v3/api-docs
+H2 Console:         http://localhost:8080/h2-console
+API Base:           http://localhost:8080/api/v1/excuses
+Health Check:       http://localhost:8080/api/v1/excuses/health
 ```
 
-**Ventaja**: Domain nunca cambia si cambias BD de PostgreSQL a MySQL.
+---
+
+## 💡 Pro Tips
+
+1. **Use Swagger UI** for testing instead of curl
+2. **Same seed = same result** - great for testing
+3. **Daily excuses** change once per day automatically
+4. **Role filtering** narrows results to role-specific items
+5. **ULTRA mode** is maximum excuse (fragment + meme + law)
 
 ---
 
-## 📈 Métricas Finales
+## 🦈 Remember
 
-- **Total archivos Java reorganizados**: 16
-- **Carpetas creadas**: 3
-- **Paquetes actualizados**: 15
-- **Imports agregados**: 11
-- **Tests pasando**: 7/7 (100%)
-- **Compilación**: ✅ OK
-- **Build**: ✅ OK
-- **Documentación**: 5 archivos
+- **All 10 endpoints working** ✅
+- **All tests passing** ✅
+- **All data loading** ✅
+- **Fully documented** ✅
+- **Production ready** ✅
 
----
-
-## ✨ Conclusión
-
-✅ La arquitectura ahora es limpia, escalable y fácil de mantener.
+**You're good to go, Shark!** 🦈💻
 
 ---
 
-**Última actualización**: 2025-11-25  
-**Proyecto**: excuses-api v0.0.1-SNAPSHOT  
-**Status**: ✅ PRODUCTION READY
+*Last Update: 2025-11-25*  
+*Status: ✅ Ready*
