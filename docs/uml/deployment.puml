@@ -1,0 +1,108 @@
+@startuml Excuses_API_Deployment
+!define CLOUDCOLOR #E1F5FF
+!define CONTAINERCOLOR #FFF9C4
+!define DBCOLOR #C8E6C9
+
+title Excuses API - Diagrama de Deployment (Docker)
+
+node "Development Machine" as dev_machine #FFE082 {
+    component "Maven Build" as maven
+    component "Docker Build" as docker_build
+    file "Dockerfile" as dockerfile
+}
+
+node "Container Registry" as registry #B3E5FC {
+    artifact "excuses-api:latest" as image
+    artifact "excuses-api:0.0.1-SNAPSHOT" as image_snapshot
+}
+
+node "Docker Host / Kubernetes Cluster" as k8s_cluster #C8E6C9 {
+    node "Pod / Container Instance" as container_instance #FFF9C4 {
+        component "Alpine Linux 3.x" as alpine
+        component "JVM (Eclipse Temurin Java 21-JRE)" as jvm
+        component "Spring Boot Application" as springboot
+        
+        package "Excuses API Service" {
+            component "ExcuseController" as controller
+            component "Business Logic" as logic
+            component "Persistence Layer" as persistence
+        }
+        
+        port "8080/tcp" as port_8080
+    }
+    
+    node "Data Storage" as storage #C8E6C9 {
+        database "H2 Database (In-Memory)" as h2_db {
+            table excuse_fragments
+            table laws
+            table memes
+            table roles
+        }
+    }
+}
+
+node "Load Balancer / API Gateway" as lb #FFE082 {
+    port "80/tcp" as port_80
+    port "443/tcp" as port_443
+}
+
+cloud "Internet / Clients" as internet #E1F5FF {
+    agent "REST Client" as client1
+    agent "Web Browser" as client2
+    agent "Mobile App" as client3
+}
+
+' Build Pipeline
+maven --> docker_build : generates JAR
+dockerfile --> docker_build : build instructions
+docker_build --> image : creates image
+
+image_snapshot --> image : tags as latest
+image --> registry : pushed to registry
+
+' Deployment
+registry --> container_instance : pulled and instantiated
+alpine --> jvm : runs on
+jvm --> springboot : executes
+springboot --> controller : contains
+controller --> logic : uses
+logic --> persistence : accesses
+persistence --> h2_db : JDBC access
+
+' Port Mapping
+port_8080 --> controller : application port
+port_80 --> lb : HTTP
+port_443 --> lb : HTTPS
+lb --> port_8080 : routes traffic
+
+' Clients
+client1 --> port_80 : GET /api/v1/excuses/*
+client2 --> port_80 : GET /api/v1/excuses/*
+client3 --> port_80 : GET /api/v1/excuses/*
+
+' Health Checks
+springboot -.-> port_80 : /actuator/health
+
+' Volumes / Persistence
+container_instance -.-> storage : mounts
+
+note top of alpine
+Multi-stage Docker build:
+- Stage 1: Build JAR with Maven
+- Stage 2: Runtime with JRE + JAR
+- User: non-root (appuser:1000)
+- Health Check: /actuator/health
+end note
+
+note right of jvm
+Memory: 256MB min, 512MB max
+GC: G1GC with 200ms pause
+end note
+
+note right of h2_db
+Database: H2 In-Memory
+Initialized with DataLoader
+Scope: Per Container Instance
+end note
+
+@enduml

@@ -1,0 +1,154 @@
+@startuml Excuses_API_Components
+!define COMPONENTCOLOR #E3F2FD
+!define INTERFACECOLOR #FFF9C4
+!define DBCOLOR #C8E6C9
+
+title Excuses API - Diagrama de Componentes (Docker Deploy)
+
+package "Frontend / Clients" #FFF9C4 {
+    component "REST Client" as rest_client
+    component "Web Browser" as web_browser
+    component "Mobile App" as mobile_app
+}
+
+package "Load Balancer / Proxy" #FFE082 {
+    component "API Gateway" as api_gateway
+}
+
+package "Docker Container: excuses-api" #E3F2FD {
+    package "Spring Boot Application" {
+        package "REST Controller Layer" {
+            component "ExcuseController" as controller
+            port "HTTP:8080" as http_port
+        }
+        
+        package "Application Services Layer" {
+            component "ExcuseGeneratorApplicationService" as app_generator
+            component "ExcuseApplicationService" as app_excuse
+        }
+        
+        package "Domain Services Layer" {
+            component "ExcuseGeneratorService" as domain_generator
+            component "ExcuseService" as domain_excuse
+        }
+        
+        package "Domain Models" {
+            component "GeneratedExcuse Model" as model_generated
+            component "Law Model" as model_law
+            component "Meme Model" as model_meme
+            component "ExcuseFragment Model" as model_fragment
+        }
+    }
+    
+    package "Persistence & Adapters" {
+        package "Repository Adapters" {
+            component "ExcuseFragmentAdapter" as adapter_fragment
+            component "LawAdapter" as adapter_law
+            component "MemeAdapter" as adapter_meme
+            component "RoleAdapter" as adapter_role
+        }
+        
+        package "JPA Repositories" {
+            component "ExcuseFragmentJpaRepository" as repo_fragment
+            component "LawJpaRepository" as repo_law
+            component "MemeJpaRepository" as repo_meme
+            component "RoleJpaRepository" as repo_role
+        }
+        
+        package "Data Entities" {
+            component "ExcuseFragmentEntity" as entity_fragment
+            component "LawEntity" as entity_law
+            component "MemeEntity" as entity_meme
+            component "RoleEntity" as entity_role
+        }
+    }
+    
+    package "Infrastructure" {
+        database "H2 In-Memory DB" as h2_db {
+            table excuse_fragments
+            table laws
+            table memes
+            table roles
+        }
+        
+        component "DataLoader" as data_loader
+    }
+    
+    package "Utilities" {
+        component "Swagger/OpenAPI" as swagger
+        component "Spring Actuator" as actuator
+        component "Health Checks" as health
+    }
+    
+    package "Runtime" {
+        component "JVM (Java 21)" as jvm
+        component "Alpine Linux" as os
+    }
+}
+
+package "Container Infrastructure" #FFE082 {
+    component "Docker Engine" as docker_engine
+    component "Container Registry" as registry
+}
+
+' Connections - External
+rest_client --> api_gateway : HTTP/REST
+web_browser --> api_gateway : HTTP/REST
+mobile_app --> api_gateway : HTTP/REST
+api_gateway --> http_port : Forwards Requests
+
+' Connections - API Layer
+http_port --> controller : routes
+controller --> app_generator : calls
+controller --> app_excuse : calls
+controller --> swagger : exposes
+controller --> actuator : integrates
+
+' Connections - Application Layer
+app_generator --> domain_generator : orchestrates
+app_generator --> model_generated : transforms to
+app_excuse --> domain_excuse : orchestrates
+
+' Connections - Domain Layer
+domain_generator --> model_generated : creates
+domain_generator --> model_fragment : uses
+domain_generator --> model_meme : combines
+domain_generator --> model_law : combines
+
+' Connections - Persistence Layer
+domain_generator --> adapter_fragment : queries
+domain_generator --> adapter_law : queries
+domain_generator --> adapter_meme : queries
+domain_excuse --> adapter_fragment : queries
+adapter_role --> repo_role : uses
+
+adapter_fragment --> repo_fragment : delegates to
+adapter_law --> repo_law : delegates to
+adapter_meme --> repo_meme : delegates to
+
+repo_fragment --> entity_fragment : maps to
+repo_law --> entity_law : maps to
+repo_meme --> entity_meme : maps to
+repo_role --> entity_role : maps to
+
+' Database connections
+repo_fragment --> h2_db : JDBC
+repo_law --> h2_db : JDBC
+repo_meme --> h2_db : JDBC
+repo_role --> h2_db : JDBC
+
+' Data Loading
+data_loader --> repo_fragment : initializes
+data_loader --> repo_law : initializes
+data_loader --> repo_meme : initializes
+data_loader --> repo_role : initializes
+
+' Monitoring
+actuator --> health : provides
+health --> h2_db : checks
+
+' Deployment
+docker_engine --> registry : pushes image
+docker_engine --> jvm : runs
+
+@enduml

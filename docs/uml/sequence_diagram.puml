@@ -1,0 +1,100 @@
+@startuml Excuses_API_Sequence_ULTRA
+!theme plain
+title Excuses API - Flujo Completo: GET /api/v1/excuses/ultra (Modo SHARK)
+
+participant "REST Client" as client
+participant "ExcuseController" as controller
+participant "ExcuseGeneratorApplicationService" as app_service
+participant "ExcuseGeneratorService" as domain_service
+participant "ExcuseFragmentRepositoryPort" as fragment_repo
+participant "MemeRepositoryPort" as meme_repo
+participant "LawRepositoryPort" as law_repo
+participant "Persistence Adapter" as adapter
+database "H2 Database" as db
+
+client ->> controller: GET /api/v1/excuses/ultra?role=dev
+activate controller
+
+controller ->> app_service: generateUltraExcuse("dev")
+activate app_service
+
+app_service ->> domain_service: generateUltraExcuse("dev", seed)
+activate domain_service
+
+par Obtener Datos en Paralelo
+    domain_service ->> fragment_repo: findByRole("dev")
+    activate fragment_repo
+    fragment_repo ->> adapter: findByRole("dev")
+    activate adapter
+    adapter ->> db: SELECT * FROM excuse_fragments WHERE role='dev'
+    activate db
+    db -->> adapter: List<ExcuseFragmentEntity>
+    deactivate db
+    adapter -->> fragment_repo: List<ExcuseFragment>
+    deactivate adapter
+    fragment_repo -->> domain_service: List<ExcuseFragment>
+    deactivate fragment_repo
+and
+    domain_service ->> meme_repo: findByRole("dev")
+    activate meme_repo
+    meme_repo ->> adapter: findByRole("dev")
+    activate adapter
+    adapter ->> db: SELECT * FROM memes WHERE role='dev'
+    activate db
+    db -->> adapter: List<MemeEntity>
+    deactivate db
+    adapter -->> meme_repo: List<Meme>
+    deactivate adapter
+    meme_repo -->> domain_service: List<Meme>
+    deactivate meme_repo
+and
+    domain_service ->> law_repo: findByRole("dev")
+    activate law_repo
+    law_repo ->> adapter: findByRole("dev")
+    activate adapter
+    adapter ->> db: SELECT * FROM laws WHERE role='dev'
+    activate db
+    db -->> adapter: List<LawEntity>
+    deactivate db
+    adapter -->> law_repo: List<Law>
+    deactivate adapter
+    law_repo -->> domain_service: List<Law>
+    deactivate law_repo
+end
+
+note over domain_service
+Generación de GeneratedExcuse:
+1. Random con seed
+2. Seleccionar ExcuseFragment[random]
+3. A\u00f1adir Meme[random] si disponible
+4. A\u00f1adir Law[random] si disponible
+end note
+
+domain_service ->> domain_service: generateSimpleExcuse() + meme + law
+domain_service -->> app_service: GeneratedExcuse {
+  contexto, causa, consecuencia,
+  recomendacion, meme, law,
+  role, seed
+}
+deactivate domain_service
+
+app_service ->> app_service: mapToDTO(GeneratedExcuse)
+app_service -->> controller: GeneratedExcuseDTO
+deactivate app_service
+
+controller -->> client: HTTP 200 OK + JSON
+deactivate controller
+
+client ->> client: Display JSON Response
+
+alt Daily Excuse (reproducible con fecha)
+    note right of domain_service
+    getDailyExcuse() usa:
+    seed = currentTimeMillis() / 86400000
+    Garantiza: mismo resultado cada d\u00eda
+    end note
+else Daily Law/Meme retorna null
+    controller -->> client: HTTP 204 No Content
+end
+
+@enduml

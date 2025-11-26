@@ -1,0 +1,148 @@
+@startuml Excuses_API_Architecture
+!define DOMAINCOLOR #FFE082
+!define APPLICATIONCOLOR #C8E6C9
+!define ADAPTERCOLOR #F8BBD0
+!define INFRASTRUCTURECOLOR #B0BEC5
+
+title Excuses API - Arquitectura Hexagonal (Modo SHARK)
+
+package "Domain Layer (Lógica de Negocio)" #DOMAINCOLOR {
+    interface ExcuseRepositoryPort
+    interface ExcuseFragmentRepositoryPort
+    interface LawRepositoryPort
+    interface MemeRepositoryPort
+    interface RoleRepositoryPort
+    
+    class GeneratedExcuse {
+        - contexto: String
+        - causa: String
+        - consecuencia: String
+        - recomendacion: String
+        - meme: Meme
+        - law: Law
+        - role: String
+        - seed: long
+    }
+    
+    class Excuse
+    class ExcuseFragment {
+        - id: long
+        - contexto: String
+        - causa: String
+        - consecuencia: String
+        - recomendacion: String
+        - role: String
+    }
+    class Law {
+        - id: long
+        - source: String
+        - text: String
+        - tags: String
+        - role: String
+    }
+    class Meme {
+        - id: long
+        - text: String
+        - tags: String
+        - role: String
+    }
+    class Role
+    
+    class ExcuseService {
+        + getExcuseByCategory(): Excuse
+    }
+    class ExcuseGeneratorService {
+        + generateSimpleExcuse(role): GeneratedExcuse
+        + generateExcuseWithMeme(role): GeneratedExcuse\n+ generateExcuseWithLaw(role): GeneratedExcuse\n+ generateUltraExcuse(role): GeneratedExcuse\n+ getDailyExcuse(role): GeneratedExcuse\n+ getDailyLaw(role): Law\n+ getDailyMeme(role): Meme
+    }
+    
+    ExcuseService --> ExcuseRepositoryPort
+    ExcuseGeneratorService --> ExcuseFragmentRepositoryPort
+    ExcuseGeneratorService --> LawRepositoryPort
+    ExcuseGeneratorService --> MemeRepositoryPort
+    
+    ExcuseGeneratorService --> GeneratedExcuse : crea
+    ExcuseGeneratorService --> ExcuseFragment : usa
+    ExcuseGeneratorService --> Law : combina
+    ExcuseGeneratorService --> Meme : combina
+}
+
+package "Application Layer" #APPLICATIONCOLOR {
+    class ExcuseGeneratorApplicationService {
+        - generatorService: ExcuseGeneratorService
+        + generateSimpleExcuse(role): GeneratedExcuseDTO\n+ generateExcuseWithMeme(role): GeneratedExcuseDTO\n+ generateExcuseWithLaw(role): GeneratedExcuseDTO\n+ generateUltraExcuse(role): GeneratedExcuseDTO\n+ getDailyExcuse(role): GeneratedExcuseDTO\n+ getDailyLaw(role): LawDTO\n+ getDailyMeme(role): MemeDTO
+    }
+    
+    class GeneratedExcuseDTO
+    class LawDTO
+    class MemeDTO
+    
+    ExcuseGeneratorApplicationService --> ExcuseGeneratorService : orquesta
+    ExcuseGeneratorApplicationService --> GeneratedExcuseDTO : transforma a
+}
+
+package "Adapters - Input (REST)" #F8BBD0 {
+    class ExcuseController {
+        - generatorService: ExcuseGeneratorApplicationService\n\n+ getRandomExcuse(role): ResponseEntity\n+ getRandomExcuseWithMeme(role): ResponseEntity\n+ getRandomExcuseWithLaw(role): ResponseEntity\n+ getUltraExcuse(role): ResponseEntity\n+ getDailyExcuse(role): ResponseEntity\n+ getDailyLaw(role): ResponseEntity\n+ getDailyMeme(role): ResponseEntity\n+ getExcuseWithSeed(seed, role): ResponseEntity\n+ getExcuseForRole(role): ResponseEntity
+    }
+    
+    ExcuseController --> ExcuseGeneratorApplicationService : invoca
+}
+
+package "Adapters - Output (Persistence)" #F8BBD0 {
+    class ExcuseFragmentPersistenceAdapter
+    class LawPersistenceAdapter
+    class MemePersistenceAdapter
+    class RolePersistenceAdapter
+    
+    class DataLoader {
+        + loadInitialData(): void
+    }
+    
+    ExcuseFragmentPersistenceAdapter ..|> ExcuseFragmentRepositoryPort
+    LawPersistenceAdapter ..|> LawRepositoryPort
+    MemePersistenceAdapter ..|> MemeRepositoryPort
+    RolePersistenceAdapter ..|> RoleRepositoryPort
+}
+
+package "Infrastructure" #INFRASTRUCTURECOLOR {
+    class ExcuseFragmentJpaRepository
+    class LawJpaRepository
+    class MemeJpaRepository
+    class RoleJpaRepository
+    
+    class ExcuseFragmentEntity
+    class LawEntity
+    class MemeEntity
+    class RoleEntity
+    
+    ExcuseFragmentJpaRepository --> ExcuseFragmentEntity
+    LawJpaRepository --> LawEntity
+    MemeJpaRepository --> MemeEntity
+    RoleJpaRepository --> RoleEntity
+    
+    database "H2 Database" as db {
+        table excuse_fragments
+        table laws
+        table memes
+        table roles
+    }
+    
+    ExcuseFragmentJpaRepository --> db
+    LawJpaRepository --> db
+    MemeJpaRepository --> db
+    RoleJpaRepository --> db
+}
+
+package "Docker Container" {
+    component "Excuses API" as jar
+    component "JVM Java 21" as jvm
+    component "Alpine Linux" as linux
+}
+
+ExcuseFragmentPersistenceAdapter --> ExcuseFragmentJpaRepository
+LawPersistenceAdapter --> LawJpaRepository
+MemePersistenceAdapter --> MemeJpaRepository
+RolePersistenceAdapter --> RoleJpaRepository
+
+@enduml
